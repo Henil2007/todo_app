@@ -1,55 +1,88 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import bcrypt from "bcryptjs";
 import "../assets/css/auth.css";
 
 export const Signup = () => {
-  var users = JSON.parse(localStorage.getItem("userObj"));
-
-  if (users == null) {
-    users = [];
-  }
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignup, setIsSignup] = useState(false);
 
-  const submitHandler = (event) => {
-    event.preventDefault();
+  const handleSignup = async (e) => {
+    e.preventDefault();
 
-    console.log("Name:", name);
-    console.log("Email:", email);
-    console.log("Password : ", password);
-    console.log("Form submitted successfully");
+    const users = JSON.parse(
+      localStorage.getItem("userObj")
+    ) || [];
 
-    const userObj = {
-      id: Math.floor(Math.random() * 1000),
+    // Check whether user already exists
+    const existingUser = users.find(
+      (user) => user.email === email
+    );
+
+    if (existingUser) {
+      alert("User already exists!");
+      return;
+    }
+
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create new user
+    const newUser = {
+      id: Date.now(),
       name: name,
       email: email,
-      password: password,
+      password: hashedPassword
     };
-    users.push(userObj);
-    // console.log(users);
 
-    localStorage.setItem("userObj", JSON.stringify(users));
+    // Add user to existing users
+    users.push(newUser);
+
+    // Store all registered users
+    localStorage.setItem(
+      "userObj",
+      JSON.stringify(users)
+    );
+
+    // Store currently logged-in user without password
+    const currentUser = {
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email
+    };
+
+    localStorage.setItem(
+      "currentUser",
+      JSON.stringify(currentUser)
+    );
+
+    alert("Signup successful!");
+
+    // Redirect to home page
     setIsSignup(true);
   };
 
   if (isSignup === true) {
     return <Navigate to="/home" replace />;
-}
+  }
 
   return (
     <div className="auth-container">
       <div className="card auth-card shadow-lg">
         <div className="card-body p-4 p-md-5">
-          <h2 className="text-center fw-bold">Create Account</h2>
+
+          <h2 className="text-center fw-bold">
+            Create Account
+          </h2>
 
           <p className="text-center text-muted mb-4">
             Register your new account
           </p>
 
-          <form onSubmit={submitHandler}>
+          <form onSubmit={handleSignup}>
+
             <div className="mb-3">
               <label htmlFor="name" className="form-label">
                 Name
@@ -108,8 +141,11 @@ export const Signup = () => {
               />
             </div>
 
-            <button type="submit" className="btn auth-btn w-100">
-                Sign Up
+            <button
+              type="submit"
+              className="btn auth-btn w-100"
+            >
+              Sign Up
             </button>
 
             <p className="text-center mt-4 mb-0">
@@ -118,6 +154,7 @@ export const Signup = () => {
                 Login
               </Link>
             </p>
+
           </form>
         </div>
       </div>

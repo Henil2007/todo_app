@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import bcrypt from "bcryptjs";
 import "../assets/css/auth.css";
 
 export const Login = () => {
@@ -10,40 +11,62 @@ export const Login = () => {
   const [isNotFound, setIsNotFound] = useState(false);
   const [error, setError] = useState("");
 
-  const loginHandler = (event) => {
-    event.preventDefault();
+  const handleLogin = async (e) => {
+    e.preventDefault();
 
-    // Retrieve all registered users
-    var users = JSON.parse(localStorage.getItem("userObj")) || [];
+    // Retrieve registered users
+    const users = JSON.parse(
+      localStorage.getItem("userObj")
+    ) || [];
 
     // Find user by email
-    const user = users.find((user) => user.email === email);
+    const user = users.find(
+      (u) => u.email === email
+    );
 
-    if (user == undefined) {
-      alert("User not found! Please create an account.");
+    // If user does not exist
+    if (!user) {
+      alert("User not found! Please sign up.");
       setIsNotFound(true);
+      return;
     }
-    else if (user.password !== password) {
-      setError("Incorrect password!");
-    }
-    else {
+
+    // Compare entered password with hashed password
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (isPasswordValid) {
+
+      // Store logged-in user without password
+      const currentUser = {
+        id: user.id,
+        name: user.name,
+        email: user.email
+      };
+
       localStorage.setItem(
         "currentUser",
-        JSON.stringify({
-          id: user.id,
-          name: user.name,
-          email: user.email
-        })
+        JSON.stringify(currentUser)
       );
 
+      alert("Login successful!");
+
+      // Redirect to Home page
       setIsLogin(true);
+
+    } else {
+      setError("Invalid password!");
     }
   };
 
+  // Redirect to Home page
   if (isLogin === true) {
     return <Navigate to="/home" replace />;
   }
 
+  // Redirect to Signup page
   if (isNotFound === true) {
     return <Navigate to="/signup" replace />;
   }
@@ -67,7 +90,7 @@ export const Login = () => {
             </div>
           )}
 
-          <form onSubmit={loginHandler}>
+          <form onSubmit={handleLogin}>
 
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
@@ -108,6 +131,7 @@ export const Login = () => {
                 }}
               />
             </div>
+
             <button
               type="submit"
               className="btn auth-btn w-100"
