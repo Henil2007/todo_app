@@ -1,0 +1,50 @@
+.body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f4f8;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.todo-title {
+    font-size: 42px;
+    font-weight: bold;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.todo-subtitle {
+    color: #64748b;
+    font-size: 16px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.todo-card {
+    width: 100%;
+    max-width: 400px;
+    border: none;
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.todo-card label {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #1e293b;
+}
+
+.todo-card input {
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.todo-card button {
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 500;
+}
